@@ -232,7 +232,10 @@ def _add_surface_info(src, tris, nn):
     src["type"] = "surf"
     src["tris"] = tris
     src["ntri"] = tris.shape[0]
-    mne.source_space._complete_source_space_info(src)
+    # all vertices are in use; without this MNE cannot compute source adjacency
+    src["use_tris"] = tris
+    src["nuse_tri"] = tris.shape[0]
+    mne.surface.complete_surface_info(src, copy=False, do_neighbor_tri=False)
     if nn is None:
         src["nn"] = (
             mesh_io.Msh(mesh_io.Nodes(src["rr"]), mesh_io.Elements(src["tris"] + 1))
